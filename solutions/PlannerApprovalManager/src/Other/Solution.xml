@@ -1,0 +1,184 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ImportExportXml version="9.2.26113.157" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26113.157" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26113.00157">
+  <SolutionManifest>
+    <UniqueName>PlannerApprovalManager</UniqueName>
+    <LocalizedNames>
+      <LocalizedName description="Planner Approval Manager" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions />
+    <Version>1.0.0.0</Version>
+    <Managed>0</Managed>
+    <Publisher>
+      <UniqueName>CommissionerDefault</UniqueName>
+      <LocalizedNames>
+        <LocalizedName description="Commissioner Default" languagecode="1033" />
+      </LocalizedNames>
+      <Descriptions />
+      <EMailAddress xsi:nil="true"></EMailAddress>
+      <SupportingWebsiteUrl xsi:nil="true"></SupportingWebsiteUrl>
+      <CustomizationPrefix>hmctscom</CustomizationPrefix>
+      <CustomizationOptionValuePrefix>59612</CustomizationOptionValuePrefix>
+      <Addresses>
+        <Address>
+          <AddressNumber>1</AddressNumber>
+          <AddressTypeCode>1</AddressTypeCode>
+          <City xsi:nil="true"></City>
+          <County xsi:nil="true"></County>
+          <Country xsi:nil="true"></Country>
+          <Fax xsi:nil="true"></Fax>
+          <FreightTermsCode xsi:nil="true"></FreightTermsCode>
+          <ImportSequenceNumber xsi:nil="true"></ImportSequenceNumber>
+          <Latitude xsi:nil="true"></Latitude>
+          <Line1 xsi:nil="true"></Line1>
+          <Line2 xsi:nil="true"></Line2>
+          <Line3 xsi:nil="true"></Line3>
+          <Longitude xsi:nil="true"></Longitude>
+          <Name xsi:nil="true"></Name>
+          <PostalCode xsi:nil="true"></PostalCode>
+          <PostOfficeBox xsi:nil="true"></PostOfficeBox>
+          <PrimaryContactName xsi:nil="true"></PrimaryContactName>
+          <ShippingMethodCode>1</ShippingMethodCode>
+          <StateOrProvince xsi:nil="true"></StateOrProvince>
+          <Telephone1 xsi:nil="true"></Telephone1>
+          <Telephone2 xsi:nil="true"></Telephone2>
+          <Telephone3 xsi:nil="true"></Telephone3>
+          <TimeZoneRuleVersionNumber xsi:nil="true"></TimeZoneRuleVersionNumber>
+          <UPSZone xsi:nil="true"></UPSZone>
+          <UTCOffset xsi:nil="true"></UTCOffset>
+          <UTCConversionTimeZoneCode xsi:nil="true"></UTCConversionTimeZoneCode>
+        </Address>
+        <Address>
+          <AddressNumber>2</AddressNumber>
+          <AddressTypeCode>1</AddressTypeCode>
+          <City xsi:nil="true"></City>
+          <County xsi:nil="true"></County>
+          <Country xsi:nil="true"></Country>
+          <Fax xsi:nil="true"></Fax>
+          <FreightTermsCode xsi:nil="true"></FreightTermsCode>
+          <ImportSequenceNumber xsi:nil="true"></ImportSequenceNumber>
+          <Latitude xsi:nil="true"></Latitude>
+          <Line1 xsi:nil="true"></Line1>
+          <Line2 xsi:nil="true"></Line2>
+          <Line3 xsi:nil="true"></Line3>
+          <Longitude xsi:nil="true"></Longitude>
+          <Name xsi:nil="true"></Name>
+          <PostalCode xsi:nil="true"></PostalCode>
+          <PostOfficeBox xsi:nil="true"></PostOfficeBox>
+          <PrimaryContactName xsi:nil="true"></PrimaryContactName>
+          <ShippingMethodCode>1</ShippingMethodCode>
+          <StateOrProvince xsi:nil="true"></StateOrProvince>
+          <Telephone1 xsi:nil="true"></Telephone1>
+          <Telephone2 xsi:nil="true"></Telephone2>
+          <Telephone3 xsi:nil="true"></Telephone3>
+          <TimeZoneRuleVersionNumber xsi:nil="true"></TimeZoneRuleVersionNumber>
+          <UPSZone xsi:nil="true"></UPSZone>
+          <UTCOffset xsi:nil="true"></UTCOffset>
+          <UTCConversionTimeZoneCode xsi:nil="true"></UTCConversionTimeZoneCode>
+        </Address>
+      </Addresses>
+    </Publisher>
+    <RootComponents>
+      <RootComponent type="1" schemaName="hmctscom_plannerbucket" behavior="0" />
+      <RootComponent type="1" schemaName="hmctscom_plannerplan" behavior="0" />
+      <RootComponent type="1" schemaName="hmctscom_plannertaskhistory" behavior="0" />
+      <RootComponent type="1" schemaName="hmctscom_plannertaskstate" behavior="0" />
+      <RootComponent type="29" id="{014d40a5-10f2-f111-a5ee-0022481aa0ee}" behavior="0" />
+      <RootComponent type="29" id="{3b050898-10f2-f111-a5ee-6045bd0b5ca2}" behavior="0" />
+      <RootComponent type="29" id="{3bac3dbf-10f2-f111-a5ee-0022481aa0ee}" behavior="0" />
+      <RootComponent type="29" id="{481557f3-15f2-f111-a5ee-6045bd0c7e54}" behavior="0" />
+      <RootComponent type="29" id="{76eca6d2-10f2-f111-a5ee-0022481aa0ee}" behavior="0" />
+      <RootComponent type="29" id="{ae91d929-e2d1-f111-a05d-7ced8d9ce4e2}" behavior="0" />
+      <RootComponent type="29" id="{d6057e45-796f-4d01-b054-4618a316196a}" behavior="0" />
+      <RootComponent type="29" id="{f4b51b48-d067-4f5f-9f7d-5b271b9e8a4c}" behavior="0" />
+      <RootComponent type="80" schemaName="hmctscom_CommissionManagement" behavior="0" />
+    </RootComponents>
+    <MissingDependencies>
+      <MissingDependency>
+        <Required type="61" schemaName="msdyn_/Images/AppModule_Default_Icon.png" displayName="msdyn_/Images/AppModule_Default_Icon.png" solution="AppModuleWebResources (2.5)" />
+        <Dependent type="80" schemaName="hmctscom_CommissionManagement" displayName="Planner Approval Manager" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="62" schemaName="hmctscom_CommissionManagement" solution="Active" />
+        <Dependent type="80" schemaName="hmctscom_CommissionManagement" displayName="Planner Approval Manager" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="hmctscom_sharedcommondataserviceforapps_90fbe" solution="Active" id.connectionreferencelogicalname="hmctscom_sharedcommondataserviceforapps_90fbe" />
+        <Dependent type="29" displayName="PAM | AUTO | Bucket Monitor Channel TEST" id="{014d40a5-10f2-f111-a5ee-0022481aa0ee}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="hmctscom_sharedcommondataserviceforapps_90fbe" solution="Active" id.connectionreferencelogicalname="hmctscom_sharedcommondataserviceforapps_90fbe" />
+        <Dependent type="29" displayName="PAM | CHILD | Approval Card Handler TEST" id="{3b050898-10f2-f111-a5ee-6045bd0b5ca2}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="hmctscom_sharedcommondataserviceforapps_90fbe" solution="Active" id.connectionreferencelogicalname="hmctscom_sharedcommondataserviceforapps_90fbe" />
+        <Dependent type="29" displayName="PAM | AUTO | Ingest tasks TEST" id="{3bac3dbf-10f2-f111-a5ee-0022481aa0ee}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="hmctscom_sharedcommondataserviceforapps_90fbe" solution="Active" id.connectionreferencelogicalname="hmctscom_sharedcommondataserviceforapps_90fbe" />
+        <Dependent type="29" displayName="PAM | MAN | Ingest tasks and buckets | INITIAL TEST" id="{76eca6d2-10f2-f111-a5ee-0022481aa0ee}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="hmctscom_sharedcommondataserviceforapps_90fbe" solution="Active" id.connectionreferencelogicalname="hmctscom_sharedcommondataserviceforapps_90fbe" />
+        <Dependent type="29" displayName="PAM | AUTO | Ingest tasks DEV" id="{ae91d929-e2d1-f111-a05d-7ced8d9ce4e2}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="hmctscom_sharedcommondataserviceforapps_90fbe" solution="Active" id.connectionreferencelogicalname="hmctscom_sharedcommondataserviceforapps_90fbe" />
+        <Dependent type="29" displayName="PAM | CHILD | Approval Card Handler DEV" id="{d6057e45-796f-4d01-b054-4618a316196a}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="hmctscom_sharedcommondataserviceforapps_90fbe" solution="Active" id.connectionreferencelogicalname="hmctscom_sharedcommondataserviceforapps_90fbe" />
+        <Dependent type="29" displayName="PAM | AUTO | Bucket Monitor Channel DEV" id="{f4b51b48-d067-4f5f-9f7d-5b271b9e8a4c}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="hmctscom_sharedplanner_da89c" solution="Active" id.connectionreferencelogicalname="hmctscom_sharedplanner_da89c" />
+        <Dependent type="29" displayName="PAM | AUTO | Bucket Monitor Channel TEST" id="{014d40a5-10f2-f111-a5ee-0022481aa0ee}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="hmctscom_sharedplanner_da89c" solution="Active" id.connectionreferencelogicalname="hmctscom_sharedplanner_da89c" />
+        <Dependent type="29" displayName="PAM | CHILD | Approval Card Handler TEST" id="{3b050898-10f2-f111-a5ee-6045bd0b5ca2}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="hmctscom_sharedplanner_da89c" solution="Active" id.connectionreferencelogicalname="hmctscom_sharedplanner_da89c" />
+        <Dependent type="29" displayName="PAM | AUTO | Ingest tasks TEST" id="{3bac3dbf-10f2-f111-a5ee-0022481aa0ee}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="hmctscom_sharedplanner_da89c" solution="Active" id.connectionreferencelogicalname="hmctscom_sharedplanner_da89c" />
+        <Dependent type="29" displayName="PAM | MAN | Planner Settings Capture" id="{481557f3-15f2-f111-a5ee-6045bd0c7e54}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="hmctscom_sharedplanner_da89c" solution="Active" id.connectionreferencelogicalname="hmctscom_sharedplanner_da89c" />
+        <Dependent type="29" displayName="PAM | MAN | Ingest tasks and buckets | INITIAL TEST" id="{76eca6d2-10f2-f111-a5ee-0022481aa0ee}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="hmctscom_sharedplanner_da89c" solution="Active" id.connectionreferencelogicalname="hmctscom_sharedplanner_da89c" />
+        <Dependent type="29" displayName="PAM | AUTO | Ingest tasks DEV" id="{ae91d929-e2d1-f111-a05d-7ced8d9ce4e2}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="hmctscom_sharedplanner_da89c" solution="Active" id.connectionreferencelogicalname="hmctscom_sharedplanner_da89c" />
+        <Dependent type="29" displayName="PAM | CHILD | Approval Card Handler DEV" id="{d6057e45-796f-4d01-b054-4618a316196a}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="hmctscom_sharedplanner_da89c" solution="Active" id.connectionreferencelogicalname="hmctscom_sharedplanner_da89c" />
+        <Dependent type="29" displayName="PAM | AUTO | Bucket Monitor Channel DEV" id="{f4b51b48-d067-4f5f-9f7d-5b271b9e8a4c}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="hmctscom_sharedteams_cdce2" solution="Active" id.connectionreferencelogicalname="hmctscom_sharedteams_cdce2" />
+        <Dependent type="29" displayName="PAM | CHILD | Approval Card Handler TEST" id="{3b050898-10f2-f111-a5ee-6045bd0b5ca2}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="hmctscom_sharedteams_cdce2" solution="Active" id.connectionreferencelogicalname="hmctscom_sharedteams_cdce2" />
+        <Dependent type="29" displayName="PAM | MAN | Planner Settings Capture" id="{481557f3-15f2-f111-a5ee-6045bd0c7e54}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="connectionreference" displayName="hmctscom_sharedteams_cdce2" solution="Active" id.connectionreferencelogicalname="hmctscom_sharedteams_cdce2" />
+        <Dependent type="29" displayName="PAM | CHILD | Approval Card Handler DEV" id="{d6057e45-796f-4d01-b054-4618a316196a}" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="SettingDefinition" displayName="AppChannel" solution="msdyn_AppFrameworkInfraExtensions (1.0.0.28)" id.uniquename="AppChannel">
+          <package appName="PowerAppsAppFramework Package" version="1.0.0.30">PowerAppsAppFramework_Anchor (1.0.0.30)</package>
+        </Required>
+        <Dependent type="AppSetting" displayName="parentappmoduleid.uniquename=hmctscom_CommissionManagement,settingdefinitionid.uniquename=AppChannel" id.parentappmoduleid.uniquename="hmctscom_CommissionManagement" id.settingdefinitionid.uniquename="AppChannel" />
+      </MissingDependency>
+    </MissingDependencies>
+  </SolutionManifest>
+</ImportExportXml>

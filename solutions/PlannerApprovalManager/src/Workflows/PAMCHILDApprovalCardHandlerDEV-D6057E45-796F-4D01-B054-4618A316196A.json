@@ -1,0 +1,708 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_commondataserviceforapps": {
+        "impersonation": {},
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "hmctscom_sharedcommondataserviceforapps_90fbe"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      },
+      "shared_teams": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "hmctscom_sharedteams_cdce2"
+        },
+        "api": {
+          "name": "shared_teams"
+        }
+      },
+      "shared_planner": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "hmctscom_sharedplanner_da89c"
+        },
+        "api": {
+          "name": "shared_planner"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "metadata": {
+            "operationMetadataId": "6b20589d-21a7-400e-baa5-36354c0f15e7"
+          },
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "title": "Payload",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "JSON payload from the Bucket Monitor flow",
+                  "x-ms-content-hint": "TEXT"
+                }
+              },
+              "required": [
+                "text"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "Respond_to_a_PowerApp_or_flow": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "558038b6-3db1-4a36-ad47-c15b78cc8dd8"
+          },
+          "type": "Response",
+          "kind": "PowerApp",
+          "inputs": {
+            "statusCode": 200,
+            "body": {
+              "status": "accepted"
+            },
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "title": "status",
+                  "x-ms-dynamically-added": true,
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "Compose_|_Payload": {
+          "runAfter": {
+            "Respond_to_a_PowerApp_or_flow": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "7317b42d-6c2a-4f4e-881d-08d48a5cb862"
+          },
+          "type": "Compose",
+          "inputs": "@json(triggerBody()?['text'])"
+        },
+        "Initialize_variable_|_varAttempt": {
+          "runAfter": {
+            "Compose_|_Payload": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "a895a2e3-d004-4360-8453-1b0d69e49318"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varAttempt",
+                "type": "integer",
+                "value": 0
+              }
+            ]
+          }
+        },
+        "Initialize_variable_|_varResponded": {
+          "runAfter": {
+            "Initialize_variable_|_varAttempt": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "98a53c1d-881f-4260-aa3b-6b4f481dec05"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varResponded",
+                "type": "boolean",
+                "value": false
+              }
+            ]
+          }
+        },
+        "Initialize_variable_|_varResponse": {
+          "runAfter": {
+            "Initialize_variable_|_varResponded": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "bf3d395e-e5f0-441f-a8af-3f91209e4ac3"
+          },
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "varResponse",
+                "type": "object",
+                "value": {}
+              }
+            ]
+          }
+        },
+        "Do_until_|_Decision_Or_Reminders_Exhausted": {
+          "actions": {
+            "Increment_variable_|_varAttempt": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "d90dd9a1-db9a-4dcb-8a85-164df31cc52b"
+              },
+              "type": "IncrementVariable",
+              "inputs": {
+                "name": "varAttempt",
+                "value": 1
+              }
+            },
+            "Update_a_row_|_Approval_Heartbeat": {
+              "runAfter": {
+                "Increment_variable_|_varAttempt": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "36bef55e-e27e-4cef-9259-b9932d5a2f11"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "UpdateOnlyRecord",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "hmctscom_plannertaskstates",
+                  "recordId": "@outputs('Compose_|_Payload')?['stateRowId']",
+                  "item/hmctscom_lastchecked": "@utcNow()"
+                },
+                "authentication": {
+                  "type": "Raw",
+                  "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                }
+              }
+            },
+            "Compose_|_Adaptive_Card": {
+              "runAfter": {
+                "Update_a_row_|_Approval_Heartbeat": [
+                  "Succeeded",
+                  "Failed",
+                  "Skipped",
+                  "TimedOut"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "bfe8833c-dbe8-4d35-afbc-5995dc25ed96"
+              },
+              "type": "Compose",
+              "inputs": "{\n  \"type\": \"AdaptiveCard\",\n  \"$schema\": \"http://adaptivecards.io/schemas/adaptive-card.json\",\n  \"version\": \"1.4\",\n  \"body\": [\n    {\n      \"type\": \"TextBlock\",\n      \"size\": \"Medium\",\n      \"weight\": \"Bolder\",\n      \"wrap\": true,\n      \"text\": \"@{replace(replace(string(coalesce(if(greater(variables('varAttempt'), 1), concat('Reminder ', string(sub(variables('varAttempt'), 1)), ': approval still required'), 'Approval required'), '')), '\\', '\\\\'), '\"', '\\\"')}\"\n    },\n    {\n      \"type\": \"TextBlock\",\n      \"wrap\": true,\n      \"text\": \"A Planner task has been submitted for review and requires your decision.\"\n    },\n    {\n      \"type\": \"FactSet\",\n      \"facts\": [\n        {\n          \"title\": \"Task\",\n          \"value\": \"@{replace(replace(string(coalesce(outputs('Compose_|_Payload')?['taskTitle'], '')), '\\', '\\\\'), '\"', '\\\"')}\"\n        },\n        {\n          \"title\": \"Stage\",\n          \"value\": \"@{replace(replace(string(coalesce(outputs('Compose_|_Payload')?['approvalBucketName'], '')), '\\', '\\\\'), '\"', '\\\"')}\"\n        },\n        {\n          \"title\": \"If approved\",\n          \"value\": \"@{replace(replace(string(coalesce(outputs('Compose_|_Payload')?['approvedBucketName'], '')), '\\', '\\\\'), '\"', '\\\"')}\"\n        },\n        {\n          \"title\": \"If rejected\",\n          \"value\": \"@{replace(replace(string(coalesce(outputs('Compose_|_Payload')?['rejectedBucketName'], '')), '\\', '\\\\'), '\"', '\\\"')}\"\n        }\n      ]\n    },\n    {\n      \"type\": \"Input.Text\",\n      \"id\": \"comment\",\n      \"isMultiline\": true,\n      \"placeholder\": \"Optional comment\"\n    }\n  ],\n  \"actions\": [\n    {\n      \"type\": \"Action.OpenUrl\",\n      \"title\": \"Open in Planner\",\n      \"url\": \"@{replace(replace(string(coalesce(outputs('Compose_|_Payload')?['taskUrl'], '')), '\\', '\\\\'), '\"', '\\\"')}\"\n    },\n    {\n      \"type\": \"Action.Submit\",\n      \"title\": \"Approve\",\n      \"style\": \"positive\",\n      \"data\": {\n        \"decision\": \"Approve\",\n        \"approvalBucket\": \"@{replace(replace(string(coalesce(outputs('Compose_|_Payload')?['approvalBucketId'], '')), '\\', '\\\\'), '\"', '\\\"')}\"\n      }\n    },\n    {\n      \"type\": \"Action.ShowCard\",\n      \"title\": \"Reject\",\n      \"card\": {\n        \"type\": \"AdaptiveCard\",\n        \"body\": [\n          {\n            \"type\": \"Input.Text\",\n            \"id\": \"rejectReason\",\n            \"isMultiline\": true,\n            \"isRequired\": true,\n            \"label\": \"Reason for rejection\",\n            \"errorMessage\": \"Please give a reason for the rejection.\"\n          }\n        ],\n        \"actions\": [\n          {\n            \"type\": \"Action.Submit\",\n            \"title\": \"Confirm rejection\",\n            \"style\": \"destructive\",\n            \"data\": {\n              \"decision\": \"Reject\",\n              \"approvalBucket\": \"@{replace(replace(string(coalesce(outputs('Compose_|_Payload')?['approvalBucketId'], '')), '\\', '\\\\'), '\"', '\\\"')}\"\n            }\n          }\n        ]\n      }\n    }\n  ]\n}"
+            },
+            "Condition_|_Has_Approver_Email": {
+              "actions": {
+                "Post_card_and_wait_|_Approver": {
+                  "runAfter": {},
+                  "limit": {
+                    "timeout": "@{if(empty(json(triggerBody()?['text'])?['reSendTime']), 'PT2M', trim(string(json(triggerBody()?['text'])?['reSendTime'])))}"
+                  },
+                  "metadata": {
+                    "operationMetadataId": "1691b21a-5256-40d4-ae7b-06bfc5596b3d"
+                  },
+                  "type": "OpenApiConnectionWebhook",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_teams",
+                      "operationId": "PostCardAndWaitForResponse",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+                    },
+                    "parameters": {
+                      "poster": "Flow bot",
+                      "location": "Chat with Flow bot",
+                      "body/body/messageBody": "@{outputs('Compose_|_Adaptive_Card')}",
+                      "body/body/updateMessage": "Thanks, your response has been recorded.",
+                      "body/body/recipient/to": "@{outputs('Compose_|_Payload')?['approverEmail']};"
+                    },
+                    "authentication": {
+                      "type": "Raw",
+                      "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                    }
+                  }
+                },
+                "Set_variable_|_varResponse_Approver": {
+                  "runAfter": {
+                    "Post_card_and_wait_|_Approver": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "881fcfe7-a56d-4b91-831d-50b00dc7a0e2"
+                  },
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "varResponse",
+                    "value": "@body('Post_card_and_wait_|_Approver')"
+                  }
+                },
+                "Set_variable_|_varResponded_Approver": {
+                  "runAfter": {
+                    "Set_variable_|_varResponse_Approver": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "209b9822-4c7a-4cc9-bd05-701be6fdb697"
+                  },
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "varResponded",
+                    "value": true
+                  }
+                }
+              },
+              "runAfter": {
+                "Compose_|_Adaptive_Card": [
+                  "Succeeded"
+                ]
+              },
+              "else": {
+                "actions": {
+                  "Post_card_and_wait_|_Channel": {
+                    "runAfter": {},
+                    "limit": {
+                      "timeout": "@{if(empty(json(triggerBody()?['text'])?['reSendTime']), 'PT2M', trim(string(json(triggerBody()?['text'])?['reSendTime'])))}"
+                    },
+                    "metadata": {
+                      "operationMetadataId": "d0f60b04-47a3-4527-8e69-99e969e0d0c7"
+                    },
+                    "type": "OpenApiConnectionWebhook",
+                    "inputs": {
+                      "host": {
+                        "connectionName": "shared_teams",
+                        "operationId": "PostCardAndWaitForResponse",
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+                      },
+                      "parameters": {
+                        "poster": "Flow bot",
+                        "location": "Channel",
+                        "body/body/messageBody": "@{outputs('Compose_|_Adaptive_Card')}",
+                        "body/body/updateMessage": "Thanks, your response has been recorded.",
+                        "body/body/recipient/groupId": "@outputs('Compose_|_Payload')?['groupId']",
+                        "body/body/recipient/channelId": "@outputs('Compose_|_Payload')?['channelId']"
+                      },
+                      "authentication": {
+                        "type": "Raw",
+                        "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                      }
+                    }
+                  },
+                  "Set_variable_|_varResponse_Channel": {
+                    "runAfter": {
+                      "Post_card_and_wait_|_Channel": [
+                        "Succeeded"
+                      ]
+                    },
+                    "metadata": {
+                      "operationMetadataId": "fcdf4af5-63a9-4e1d-b8ca-32a3d23edc29"
+                    },
+                    "type": "SetVariable",
+                    "inputs": {
+                      "name": "varResponse",
+                      "value": "@body('Post_card_and_wait_|_Channel')"
+                    }
+                  },
+                  "Set_variable_|_varResponded_Channel": {
+                    "runAfter": {
+                      "Set_variable_|_varResponse_Channel": [
+                        "Succeeded"
+                      ]
+                    },
+                    "metadata": {
+                      "operationMetadataId": "79ede554-87a2-4136-8300-a1bfc12511e0"
+                    },
+                    "type": "SetVariable",
+                    "inputs": {
+                      "name": "varResponded",
+                      "value": true
+                    }
+                  }
+                }
+              },
+              "expression": {
+                "not": {
+                  "equals": [
+                    "@empty(outputs('Compose_|_Payload')?['approverEmail'])",
+                    true
+                  ]
+                }
+              },
+              "metadata": {
+                "operationMetadataId": "f38b9240-8775-4020-81a8-7b06fba0623a"
+              },
+              "type": "If"
+            },
+            "Compose_|_Attempt_Finished": {
+              "runAfter": {
+                "Condition_|_Has_Approver_Email": [
+                  "Succeeded",
+                  "Failed",
+                  "Skipped",
+                  "TimedOut"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "75d45fef-7248-4ada-a3b9-35743648cdbd"
+              },
+              "type": "Compose",
+              "inputs": "@variables('varAttempt')"
+            }
+          },
+          "runAfter": {
+            "Initialize_variable_|_varResponse": [
+              "Succeeded"
+            ]
+          },
+          "expression": "@or(variables('varResponded'), greaterOrEquals(variables('varAttempt'), add(int(outputs('Compose_|_Payload')?['maxReminders']), 1)))",
+          "limit": {
+            "count": 20,
+            "timeout": "P29D"
+          },
+          "metadata": {
+            "operationMetadataId": "387c8475-1e1e-43f7-9033-92080ccf0411"
+          },
+          "type": "Until"
+        },
+        "Condition_|_Decision_Received": {
+          "actions": {
+            "Compose_|_Decision": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "f182fa26-c001-487d-84ce-cbf5ed12eed7"
+              },
+              "type": "Compose",
+              "inputs": {
+                "decision": "@{coalesce(variables('varResponse')?['data']?['decision'], variables('varResponse')?['submitActionId'], '')}",
+                "comment": "@{coalesce(variables('varResponse')?['data']?['rejectReason'], variables('varResponse')?['data']?['comment'], '')}",
+                "responder": "@{coalesce(variables('varResponse')?['responder']?['displayName'], variables('varResponse')?['responder']?['userPrincipalName'], variables('varResponse')?['responder']?['email'], 'unknown user')}"
+              }
+            },
+            "Get_a_row_|_Task_State": {
+              "runAfter": {
+                "Compose_|_Decision": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "4f62a34c-94e9-42eb-9635-055f3a4eee59"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "GetItem",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "hmctscom_plannertaskstates",
+                  "recordId": "@outputs('Compose_|_Payload')?['stateRowId']",
+                  "$select": "hmctscom_currentbucketid,hmctscom_currentbucketname"
+                },
+                "authentication": {
+                  "type": "Raw",
+                  "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                }
+              }
+            },
+            "Condition_|_Still_In_Approval_Bucket": {
+              "actions": {
+                "Compose_|_Target_Bucket": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "d7649a8d-dac3-4d93-a3cb-c2c02d7c405e"
+                  },
+                  "type": "Compose",
+                  "inputs": {
+                    "id": "@{if(equals(outputs('Compose_|_Decision')?['decision'], 'Approve'), outputs('Compose_|_Payload')?['approvedBucketId'], outputs('Compose_|_Payload')?['rejectedBucketId'])}",
+                    "name": "@{if(equals(outputs('Compose_|_Decision')?['decision'], 'Approve'), outputs('Compose_|_Payload')?['approvedBucketName'], outputs('Compose_|_Payload')?['rejectedBucketName'])}",
+                    "isApprovalStage": "@{if(equals(outputs('Compose_|_Decision')?['decision'], 'Approve'), outputs('Compose_|_Payload')?['approvedIsApprovalStage'], outputs('Compose_|_Payload')?['rejectedIsApprovalStage'])}"
+                  }
+                },
+                "Update_a_row_|_Task_State_Decision": {
+                  "runAfter": {
+                    "Compose_|_Target_Bucket": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "afc3bb2b-e8c5-475a-b91c-8c0f8cc1fc20"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "UpdateOnlyRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "hmctscom_plannertaskstates",
+                      "recordId": "@outputs('Compose_|_Payload')?['stateRowId']",
+                      "item/hmctscom_currentbucketid": "@outputs('Compose_|_Target_Bucket')?['id']",
+                      "item/hmctscom_currentbucketname": "@outputs('Compose_|_Target_Bucket')?['name']",
+                      "item/hmctscom_lastchecked": "@if(equals(toLower(string(outputs('Compose_|_Target_Bucket')?['isApprovalStage'])), 'true'), '1900-01-01T00:00:00Z', utcNow())"
+                    },
+                    "authentication": {
+                      "type": "Raw",
+                      "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                    }
+                  }
+                },
+                "Update_a_task_|_Move_To_Target_Bucket": {
+                  "runAfter": {
+                    "Update_a_row_|_Task_State_Decision": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "40e25d28-606e-474a-a299-1e2763a1236c"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_planner",
+                      "operationId": "UpdateTask_V3",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_planner"
+                    },
+                    "parameters": {
+                      "id": "@outputs('Compose_|_Payload')?['taskId']",
+                      "body/bucketId": "@outputs('Compose_|_Target_Bucket')?['id']",
+                      "body/appliedCategories/category2": "@not(equals(outputs('Compose_|_Decision')?['decision'], 'Approve'))",
+                      "body/appliedCategories/category4": "@equals(outputs('Compose_|_Decision')?['decision'], 'Approve')"
+                    },
+                    "authentication": {
+                      "type": "Raw",
+                      "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                    }
+                  }
+                },
+                "Add_a_new_row_|_Decision_History": {
+                  "runAfter": {
+                    "Update_a_task_|_Move_To_Target_Bucket": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "eb4e1b88-2845-462f-8a48-0df69bbd876b"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "hmctscom_plannertaskhistories",
+                      "item/hmctscom_detectedat": "@utcNow()",
+                      "item/hmctscom_frombucketid": "@outputs('Compose_|_Payload')?['approvalBucketId']",
+                      "item/hmctscom_frombucketname": "@outputs('Compose_|_Payload')?['approvalBucketName']",
+                      "item/hmctscom_name": "@{outputs('Compose_|_Decision')?['decision']} by @{outputs('Compose_|_Decision')?['responder']}",
+                      "item/hmctscom_planid": "@outputs('Compose_|_Payload')?['planId']",
+                      "item/hmctscom_reviewerchoice": "@outputs('Compose_|_Decision')?['decision']",
+                      "item/hmctscom_reviewercomment": "@outputs('Compose_|_Decision')?['comment']",
+                      "item/hmctscom_taskid": "@outputs('Compose_|_Payload')?['taskId']",
+                      "item/hmctscom_tasktitle": "@outputs('Compose_|_Payload')?['taskTitle']",
+                      "item/hmctscom_tobucketid": "@outputs('Compose_|_Target_Bucket')?['id']",
+                      "item/hmctscom_tobucketname": "@outputs('Compose_|_Target_Bucket')?['name']"
+                    },
+                    "authentication": {
+                      "type": "Raw",
+                      "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                    }
+                  }
+                },
+                "Post_message_|_Decision_Outcome": {
+                  "runAfter": {
+                    "Add_a_new_row_|_Decision_History": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "e9e4c082-2946-4046-9479-190a1d6be810"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_teams",
+                      "operationId": "PostMessageToConversation",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+                    },
+                    "parameters": {
+                      "poster": "Flow bot",
+                      "location": "Channel",
+                      "body/recipient/groupId": "@outputs('Compose_|_Payload')?['groupId']",
+                      "body/recipient/channelId": "@outputs('Compose_|_Payload')?['channelId']",
+                      "body/messageBody": "<p><b>@{outputs('Compose_|_Decision')?['decision']}</b> by @{outputs('Compose_|_Decision')?['responder']}: <a href=\"@{outputs('Compose_|_Payload')?['taskUrl']}\">@{outputs('Compose_|_Payload')?['taskTitle']}</a> moved from <b>@{outputs('Compose_|_Payload')?['approvalBucketName']}</b> to <b>@{outputs('Compose_|_Target_Bucket')?['name']}</b>.</p>@{if(empty(outputs('Compose_|_Decision')?['comment']), '', concat('<p>Comment: ', outputs('Compose_|_Decision')?['comment'], '</p>'))}"
+                    },
+                    "authentication": {
+                      "type": "Raw",
+                      "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "Get_a_row_|_Task_State": [
+                  "Succeeded"
+                ]
+              },
+              "else": {
+                "actions": {
+                  "Add_a_new_row_|_Ignored_Decision_History": {
+                    "runAfter": {},
+                    "metadata": {
+                      "operationMetadataId": "1ed6603a-fbf6-4d1b-90ef-44292f3af467"
+                    },
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "host": {
+                        "connectionName": "shared_commondataserviceforapps",
+                        "operationId": "CreateRecord",
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                      },
+                      "parameters": {
+                        "entityName": "hmctscom_plannertaskhistories",
+                        "item/hmctscom_detectedat": "@utcNow()",
+                        "item/hmctscom_frombucketid": "@outputs('Compose_|_Payload')?['approvalBucketId']",
+                        "item/hmctscom_frombucketname": "@outputs('Compose_|_Payload')?['approvalBucketName']",
+                        "item/hmctscom_name": "Ignored @{outputs('Compose_|_Decision')?['decision']} by @{outputs('Compose_|_Decision')?['responder']}",
+                        "item/hmctscom_planid": "@outputs('Compose_|_Payload')?['planId']",
+                        "item/hmctscom_reviewerchoice": "@{outputs('Compose_|_Decision')?['decision']} (ignored)",
+                        "item/hmctscom_reviewercomment": "Task had already left @{outputs('Compose_|_Payload')?['approvalBucketName']} when the response arrived. @{outputs('Compose_|_Decision')?['comment']}",
+                        "item/hmctscom_taskid": "@outputs('Compose_|_Payload')?['taskId']",
+                        "item/hmctscom_tasktitle": "@outputs('Compose_|_Payload')?['taskTitle']",
+                        "item/hmctscom_tobucketid": "@outputs('Get_a_row_|_Task_State')?['body/hmctscom_currentbucketid']",
+                        "item/hmctscom_tobucketname": "@outputs('Get_a_row_|_Task_State')?['body/hmctscom_currentbucketname']"
+                      },
+                      "authentication": {
+                        "type": "Raw",
+                        "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                      }
+                    }
+                  }
+                }
+              },
+              "expression": {
+                "equals": [
+                  "@outputs('Get_a_row_|_Task_State')?['body/hmctscom_currentbucketid']",
+                  "@outputs('Compose_|_Payload')?['approvalBucketId']"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "583a935d-c6a3-4db1-9733-5129ca6130c4"
+              },
+              "type": "If"
+            }
+          },
+          "runAfter": {
+            "Do_until_|_Decision_Or_Reminders_Exhausted": [
+              "Succeeded"
+            ]
+          },
+          "else": {
+            "actions": {
+              "Update_a_row_|_Task_State_Escalated": {
+                "runAfter": {},
+                "metadata": {
+                  "operationMetadataId": "69eb9882-3fa9-470b-9977-da1d2ca9e646"
+                },
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "host": {
+                    "connectionName": "shared_commondataserviceforapps",
+                    "operationId": "UpdateOnlyRecord",
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                  },
+                  "parameters": {
+                    "entityName": "hmctscom_plannertaskstates",
+                    "recordId": "@outputs('Compose_|_Payload')?['stateRowId']",
+                    "item/hmctscom_lastchecked": "@utcNow()"
+                  },
+                  "authentication": {
+                    "type": "Raw",
+                    "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                  }
+                }
+              },
+              "Post_message_|_Escalation": {
+                "runAfter": {
+                  "Update_a_row_|_Task_State_Escalated": [
+                    "Succeeded",
+                    "Failed",
+                    "Skipped",
+                    "TimedOut"
+                  ]
+                },
+                "metadata": {
+                  "operationMetadataId": "c9855afd-7fcb-4ac4-94ad-43f0763c2568"
+                },
+                "type": "OpenApiConnection",
+                "inputs": {
+                  "host": {
+                    "connectionName": "shared_teams",
+                    "operationId": "PostMessageToConversation",
+                    "apiId": "/providers/Microsoft.PowerApps/apis/shared_teams"
+                  },
+                  "parameters": {
+                    "poster": "Flow bot",
+                    "location": "Channel",
+                    "body/recipient/groupId": "@outputs('Compose_|_Payload')?['groupId']",
+                    "body/recipient/channelId": "@outputs('Compose_|_Payload')?['channelId']",
+                    "body/messageBody": "<p>&#9888; No decision received for <a href=\"@{outputs('Compose_|_Payload')?['taskUrl']}\">@{outputs('Compose_|_Payload')?['taskTitle']}</a> in <b>@{outputs('Compose_|_Payload')?['approvalBucketName']}</b> after @{variables('varAttempt')} card(s). Approver: @{if(empty(outputs('Compose_|_Payload')?['approverEmail']), 'this channel', outputs('Compose_|_Payload')?['approverEmail'])}. A new request will be sent automatically if the task is still waiting.</p>"
+                  },
+                  "authentication": {
+                    "type": "Raw",
+                    "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                  }
+                }
+              }
+            }
+          },
+          "expression": {
+            "equals": [
+              "@variables('varResponded')",
+              true
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "28fdf68c-2976-49fd-8411-11c576a60ed2"
+          },
+          "type": "If"
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

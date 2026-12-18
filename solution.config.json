@@ -1,0 +1,9 @@
+{
+  "environment": {
+    "url": "https://hmcts-smallsystems-sbox.crm11.dynamics.com",
+    "profileName": "HMCTS-SmallSystems-DEV"
+  },
+  "solutions": [
+    { "name": "PlannerApprovalManager", "appShortName": "PlannerApprovalManager" }
+  ]
+}

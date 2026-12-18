@@ -1,0 +1,11 @@
+<dvtablesearch dvtablesearchid="44adfe8c-57ea-f111-84e9-e4fade06f872">
+  <appmoduleuniquename>hmctscom_CommissionManagement</appmoduleuniquename>
+  <iscustomizable>1</iscustomizable>
+  <m365appmoduleid>
+    <uniquename>hmctscom_CommissionManagement</uniquename>
+  </m365appmoduleid>
+  <name>M365_Primary_model_hmctscom_CommissionManagement</name>
+  <searchtype>0</searchtype>
+  <statecode>1</statecode>
+  <statuscode>2</statuscode>
+</dvtablesearch>

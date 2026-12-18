@@ -1,0 +1,660 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_planner": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "hmctscom_sharedplanner_da89c"
+        },
+        "api": {
+          "name": "shared_planner"
+        }
+      },
+      "shared_commondataserviceforapps": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "hmctscom_sharedcommondataserviceforapps_90fbe"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "metadata": {
+            "operationMetadataId": "16f77d73-4930-4a8e-ad43-7113f8124334"
+          },
+          "type": "Request",
+          "kind": "Button",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {},
+              "required": []
+            }
+          }
+        }
+      },
+      "actions": {
+        "Compose_|_Config": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "3326221e-bea5-4659-bfb8-3c1a85175a34"
+          },
+          "type": "Compose",
+          "inputs": {
+            "groupId": "2eee70ef-8f04-41be-ba32-8ad8af2d8c21",
+            "planId": "NbcRDhx7rEa4l5XD7KQ7t5YABbYl",
+            "planName": "Commission Tracker"
+          }
+        },
+        "Scope_|_Try": {
+          "actions": {
+            "List_Planner_Buckets": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "e20e33ff-36e0-45f4-8087-8e030bd3ba00"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_planner",
+                  "operationId": "ListBuckets_V3",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_planner"
+                },
+                "parameters": {
+                  "groupId": "@outputs('Compose_|_Config')?['groupId']",
+                  "id": "@outputs('Compose_|_Config')?['planId']"
+                },
+                "authentication": {
+                  "type": "Raw",
+                  "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                }
+              }
+            },
+            "List_Planner_Tasks": {
+              "runAfter": {
+                "List_Planner_Buckets": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "5646782a-6493-4cbd-97ab-71422d8f4efe"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_planner",
+                  "operationId": "ListTasks_V3",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_planner"
+                },
+                "parameters": {
+                  "groupId": "@outputs('Compose_|_Config')?['groupId']",
+                  "id": "@outputs('Compose_|_Config')?['planId']"
+                },
+                "authentication": {
+                  "type": "Raw",
+                  "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                }
+              }
+            },
+            "List_rows_|_DV_Plan": {
+              "runAfter": {
+                "List_Planner_Tasks": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "fb8b337d-5083-494e-b30f-eb4e04a60a61"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "hmctscom_plannerplans",
+                  "$select": "hmctscom_plannerplanid,hmctscom_planid",
+                  "$filter": "hmctscom_planid eq '@{outputs('Compose_|_Config')?['planId']}'",
+                  "$top": 1
+                },
+                "authentication": {
+                  "type": "Raw",
+                  "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                }
+              }
+            },
+            "Condition_|_Plan_Row_Missing": {
+              "actions": {
+                "Add_a_new_row_|_Plan": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "e1043a95-8ab3-47a6-9891-9ff9d3ed2b2f"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "hmctscom_plannerplans",
+                      "item/hmctscom_name": "@outputs('Compose_|_Config')?['planName']",
+                      "item/hmctscom_planid": "@outputs('Compose_|_Config')?['planId']"
+                    },
+                    "authentication": {
+                      "type": "Raw",
+                      "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "List_rows_|_DV_Plan": [
+                  "Succeeded"
+                ]
+              },
+              "expression": {
+                "equals": [
+                  "@empty(outputs('List_rows_|_DV_Plan')?['body/value'])",
+                  true
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "571ecaa3-3496-4326-b2b3-54f79f8baafa"
+              },
+              "type": "If"
+            },
+            "List_rows_|_DV_Buckets": {
+              "runAfter": {
+                "Condition_|_Plan_Row_Missing": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "656670ed-93dd-4834-b6ce-cce3b002bde1"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "hmctscom_plannerbuckets",
+                  "$select": "hmctscom_plannerbucketid,hmctscom_bucketid,hmctscom_bucketname",
+                  "$filter": "hmctscom_planid eq '@{outputs('Compose_|_Config')?['planId']}' or hmctscom_planid eq null"
+                },
+                "authentication": {
+                  "type": "Raw",
+                  "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                }
+              },
+              "runtimeConfiguration": {
+                "paginationPolicy": {
+                  "minimumItemCount": 20000
+                }
+              }
+            },
+            "Select_|_DV_Bucket_Ids": {
+              "runAfter": {
+                "List_rows_|_DV_Buckets": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "6b78b5ec-c771-40d9-b783-3a67681bb3ca"
+              },
+              "type": "Select",
+              "inputs": {
+                "from": "@body('List_rows_|_DV_Buckets')?['value']",
+                "select": "@item()?['hmctscom_bucketid']"
+              }
+            },
+            "Select_|_DV_Bucket_Keys": {
+              "runAfter": {
+                "Select_|_DV_Bucket_Ids": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "1ff7b141-452d-4d4d-b8e7-95622427c8b4"
+              },
+              "type": "Select",
+              "inputs": {
+                "from": "@body('List_rows_|_DV_Buckets')?['value']",
+                "select": "@concat(item()?['hmctscom_bucketid'], '|', item()?['hmctscom_bucketname'])"
+              }
+            },
+            "Filter_|_New_Buckets": {
+              "runAfter": {
+                "Select_|_DV_Bucket_Keys": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "819ec47e-c550-48b1-aa38-54179cc35637"
+              },
+              "type": "Query",
+              "inputs": {
+                "from": "@body('List_Planner_Buckets')?['value']",
+                "where": "@not(contains(body('Select_|_DV_Bucket_Ids'), item()?['id']))"
+              }
+            },
+            "For_each_New_Bucket": {
+              "foreach": "@body('Filter_|_New_Buckets')",
+              "actions": {
+                "Add_a_new_row_|_Bucket": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "d5e2dce1-d536-46e2-a6c4-cbc84bffbf79"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "hmctscom_plannerbuckets",
+                      "item/hmctscom_bucketname": "@items('For_each_New_Bucket')?['name']",
+                      "item/hmctscom_bucketid": "@items('For_each_New_Bucket')?['id']",
+                      "item/hmctscom_Plan@odata.bind": "hmctscom_plannerplans(hmctscom_planid='@{items('For_each_New_Bucket')?['planId']}')",
+                      "item/hmctscom_planid": "@items('For_each_New_Bucket')?['planId']"
+                    },
+                    "authentication": {
+                      "type": "Raw",
+                      "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "Filter_|_New_Buckets": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "5a60bf63-fc27-45be-a454-a95ffaa5c573"
+              },
+              "type": "Foreach",
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 5
+                }
+              }
+            },
+            "Filter_|_Renamed_Buckets": {
+              "runAfter": {
+                "For_each_New_Bucket": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "51546ef7-2479-4df0-8236-30fbf764b06e"
+              },
+              "type": "Query",
+              "inputs": {
+                "from": "@body('List_Planner_Buckets')?['value']",
+                "where": "@and(contains(body('Select_|_DV_Bucket_Ids'), item()?['id']), not(contains(body('Select_|_DV_Bucket_Keys'), concat(item()?['id'], '|', item()?['name']))))"
+              }
+            },
+            "For_each_Renamed_Bucket": {
+              "foreach": "@body('Filter_|_Renamed_Buckets')",
+              "actions": {
+                "Filter_|_DV_Bucket_To_Rename": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "3a203bdf-3358-4a06-a36f-5561201a5602"
+                  },
+                  "type": "Query",
+                  "inputs": {
+                    "from": "@body('List_rows_|_DV_Buckets')?['value']",
+                    "where": "@equals(item()?['hmctscom_bucketid'], items('For_each_Renamed_Bucket')?['id'])"
+                  }
+                },
+                "Update_a_row_|_Bucket_Name": {
+                  "runAfter": {
+                    "Filter_|_DV_Bucket_To_Rename": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "cab88ed1-f20a-4827-a29a-62a077883f0c"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "UpdateOnlyRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "hmctscom_plannerbuckets",
+                      "recordId": "@first(body('Filter_|_DV_Bucket_To_Rename'))?['hmctscom_plannerbucketid']",
+                      "item/hmctscom_bucketname": "@items('For_each_Renamed_Bucket')?['name']"
+                    },
+                    "authentication": {
+                      "type": "Raw",
+                      "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "Filter_|_Renamed_Buckets": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "ab6091cd-8bec-4415-8015-a75757c5d6d8"
+              },
+              "type": "Foreach",
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 5
+                }
+              }
+            },
+            "List_rows_|_Task_States": {
+              "runAfter": {
+                "For_each_Renamed_Bucket": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "47d47fe1-e9a1-40e2-8d6e-1af79bc6d10b"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "hmctscom_plannertaskstates",
+                  "$select": "hmctscom_plannertaskstateid,hmctscom_taskid,hmctscom_currentbucketid,hmctscom_currentbucketname",
+                  "$filter": "hmctscom_planid eq '@{outputs('Compose_|_Config')?['planId']}' or hmctscom_planid eq null"
+                },
+                "authentication": {
+                  "type": "Raw",
+                  "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                }
+              },
+              "runtimeConfiguration": {
+                "paginationPolicy": {
+                  "minimumItemCount": 20000
+                }
+              }
+            },
+            "Select_|_State_Task_Ids": {
+              "runAfter": {
+                "List_rows_|_Task_States": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "b73f4fea-993c-4e50-9e4d-ac619495780f"
+              },
+              "type": "Select",
+              "inputs": {
+                "from": "@body('List_rows_|_Task_States')?['value']",
+                "select": "@item()?['hmctscom_taskid']"
+              }
+            },
+            "Filter_|_New_Tasks": {
+              "runAfter": {
+                "Select_|_State_Task_Ids": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "5e976428-81e9-40ed-ba65-40dbb5ae131b"
+              },
+              "type": "Query",
+              "inputs": {
+                "from": "@body('List_Planner_Tasks')?['value']",
+                "where": "@not(contains(body('Select_|_State_Task_Ids'), item()?['id']))"
+              }
+            },
+            "For_each_New_Task": {
+              "foreach": "@body('Filter_|_New_Tasks')",
+              "actions": {
+                "Filter_|_Task_Bucket": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "82c3a751-fbbe-4ac5-a620-47184d832e84"
+                  },
+                  "type": "Query",
+                  "inputs": {
+                    "from": "@body('List_Planner_Buckets')?['value']",
+                    "where": "@equals(item()?['id'], items('For_each_New_Task')?['bucketId'])"
+                  }
+                },
+                "Add_a_new_row_|_Task_State": {
+                  "runAfter": {
+                    "Filter_|_Task_Bucket": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "2c288d54-1d39-449a-98fe-396b8c2ed835"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "hmctscom_plannertaskstates",
+                      "item/hmctscom_currentbucketid": "@items('For_each_New_Task')?['bucketId']",
+                      "item/hmctscom_currentbucketname": "@coalesce(first(body('Filter_|_Task_Bucket'))?['name'], '')",
+                      "item/hmctscom_lastchecked": "@utcNow()",
+                      "item/hmctscom_name": "@items('For_each_New_Task')?['title']",
+                      "item/hmctscom_planid": "@items('For_each_New_Task')?['planId']",
+                      "item/hmctscom_taskid": "@items('For_each_New_Task')?['id']",
+                      "item/hmctscom_tasktitle": "@items('For_each_New_Task')?['title']"
+                    },
+                    "authentication": {
+                      "type": "Raw",
+                      "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "Filter_|_New_Tasks": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "576616ee-a4d2-41fe-8770-c27e04969fab"
+              },
+              "type": "Foreach",
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 10
+                }
+              }
+            },
+            "Filter_|_States_Missing_Bucket_Name": {
+              "runAfter": {
+                "For_each_New_Task": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "ab913557-16de-44ec-a036-8693d8effc4d"
+              },
+              "type": "Query",
+              "inputs": {
+                "from": "@body('List_rows_|_Task_States')?['value']",
+                "where": "@and(empty(item()?['hmctscom_currentbucketname']), not(empty(item()?['hmctscom_currentbucketid'])))"
+              }
+            },
+            "For_each_State_To_Backfill": {
+              "foreach": "@body('Filter_|_States_Missing_Bucket_Name')",
+              "actions": {
+                "Filter_|_State_Bucket": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "57b29221-7320-4aa0-a528-a11ff9834afb"
+                  },
+                  "type": "Query",
+                  "inputs": {
+                    "from": "@body('List_Planner_Buckets')?['value']",
+                    "where": "@equals(item()?['id'], items('For_each_State_To_Backfill')?['hmctscom_currentbucketid'])"
+                  }
+                },
+                "Condition_|_Bucket_Found": {
+                  "actions": {
+                    "Update_a_row_|_State_Bucket_Name": {
+                      "runAfter": {},
+                      "metadata": {
+                        "operationMetadataId": "853134ab-a6db-4cc6-ae2b-c0b801bce93e"
+                      },
+                      "type": "OpenApiConnection",
+                      "inputs": {
+                        "host": {
+                          "connectionName": "shared_commondataserviceforapps",
+                          "operationId": "UpdateOnlyRecord",
+                          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                        },
+                        "parameters": {
+                          "entityName": "hmctscom_plannertaskstates",
+                          "recordId": "@items('For_each_State_To_Backfill')?['hmctscom_plannertaskstateid']",
+                          "item/hmctscom_currentbucketname": "@first(body('Filter_|_State_Bucket'))?['name']"
+                        },
+                        "authentication": {
+                          "type": "Raw",
+                          "value": "@json(decodeBase64(triggerOutputs().headers['X-MS-APIM-Tokens']))['$ConnectionKey']"
+                        }
+                      }
+                    }
+                  },
+                  "runAfter": {
+                    "Filter_|_State_Bucket": [
+                      "Succeeded"
+                    ]
+                  },
+                  "expression": {
+                    "not": {
+                      "equals": [
+                        "@empty(body('Filter_|_State_Bucket'))",
+                        true
+                      ]
+                    }
+                  },
+                  "metadata": {
+                    "operationMetadataId": "937c2168-37f2-41a1-b8da-ed132cb9f675"
+                  },
+                  "type": "If"
+                }
+              },
+              "runAfter": {
+                "Filter_|_States_Missing_Bucket_Name": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "646dbc78-f0a6-40d0-abca-5fb959bd36d3"
+              },
+              "type": "Foreach",
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 10
+                }
+              }
+            },
+            "Compose_|_Run_Summary": {
+              "runAfter": {
+                "For_each_State_To_Backfill": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "6237c81f-171e-4022-8448-e0aa4d327f35"
+              },
+              "type": "Compose",
+              "inputs": {
+                "plannerBuckets": "@{length(body('List_Planner_Buckets')?['value'])}",
+                "newBuckets": "@{length(body('Filter_|_New_Buckets'))}",
+                "renamedBuckets": "@{length(body('Filter_|_Renamed_Buckets'))}",
+                "plannerTasks": "@{length(body('List_Planner_Tasks')?['value'])}",
+                "newTaskStates": "@{length(body('Filter_|_New_Tasks'))}",
+                "bucketNamesBackfilled": "@{length(body('Filter_|_States_Missing_Bucket_Name'))}"
+              }
+            }
+          },
+          "runAfter": {
+            "Compose_|_Config": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "2c21579d-8613-47cd-ac3a-25f259e41c3e"
+          },
+          "type": "Scope"
+        },
+        "Filter_|_Failed_Actions": {
+          "runAfter": {
+            "Scope_|_Try": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "aa1cf730-a9eb-4b60-b8d5-5bb935e6d8e1"
+          },
+          "type": "Query",
+          "inputs": {
+            "from": "@result('Scope_|_Try')",
+            "where": "@equals(item()?['status'], 'Failed')"
+          }
+        },
+        "Terminate_|_Failed": {
+          "runAfter": {
+            "Filter_|_Failed_Actions": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "6ce724bc-9209-443a-9f34-6e0be1627147"
+          },
+          "type": "Terminate",
+          "inputs": {
+            "runStatus": "Failed",
+            "runError": {
+              "code": "IngestTasksFailed",
+              "message": "@{first(body('Filter_|_Failed_Actions'))?['name']}: @{first(body('Filter_|_Failed_Actions'))?['error']?['message']}"
+            }
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

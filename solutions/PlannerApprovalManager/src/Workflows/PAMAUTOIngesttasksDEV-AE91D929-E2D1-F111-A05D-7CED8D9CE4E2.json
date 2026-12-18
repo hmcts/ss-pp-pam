@@ -1,0 +1,291 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_planner": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "hmctscom_sharedplanner_da89c"
+        },
+        "api": {
+          "name": "shared_planner"
+        }
+      },
+      "shared_commondataserviceforapps": {
+        "impersonation": {},
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "hmctscom_sharedcommondataserviceforapps_90fbe"
+        },
+        "api": {
+          "name": "shared_commondataserviceforapps"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "When_a_new_task_is_created": {
+          "recurrence": {
+            "interval": 1,
+            "frequency": "Minute"
+          },
+          "splitOn": "@triggerOutputs()?['body/value']",
+          "metadata": {
+            "operationMetadataId": "8cd0aacf-00bd-49ab-a8b1-fcf9c9b24f1d"
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "connectionName": "shared_planner",
+              "operationId": "OnNewTask_V3",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_planner"
+            },
+            "parameters": {
+              "groupId": "523840a9-66a8-45f1-ac55-5b7757f4ceb4",
+              "id": "0ljkmM_weEmDXVvbcNKeRpYAHQT-"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "Compose_|_Config": {
+          "runAfter": {},
+          "metadata": {
+            "operationMetadataId": "c86ff487-4413-46b9-976a-10a4ca6ecfbc"
+          },
+          "type": "Compose",
+          "inputs": {
+            "groupId": "523840a9-66a8-45f1-ac55-5b7757f4ceb4"
+          }
+        },
+        "Scope_|_Try": {
+          "actions": {
+            "List_Planner_Buckets": {
+              "runAfter": {},
+              "metadata": {
+                "operationMetadataId": "3c97552f-d41d-48f6-b18b-65d802e56ea2"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_planner",
+                  "operationId": "ListBuckets_V3",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_planner"
+                },
+                "parameters": {
+                  "groupId": "@outputs('Compose_|_Config')?['groupId']",
+                  "id": "@triggerOutputs()?['body/planId']"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Filter_|_Task_Bucket": {
+              "runAfter": {
+                "List_Planner_Buckets": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "9d4cd07b-8309-4cfa-bd77-548c19251c71"
+              },
+              "type": "Query",
+              "inputs": {
+                "from": "@body('List_Planner_Buckets')?['value']",
+                "where": "@equals(item()?['id'], triggerOutputs()?['body/bucketId'])"
+              }
+            },
+            "Compose_|_Bucket_Name": {
+              "runAfter": {
+                "Filter_|_Task_Bucket": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "66a630c0-8f01-414c-bf0d-25e94b793634"
+              },
+              "type": "Compose",
+              "inputs": "@coalesce(first(body('Filter_|_Task_Bucket'))?['name'], '')"
+            },
+            "List_rows_|_Task_State": {
+              "runAfter": {
+                "Compose_|_Bucket_Name": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "dae95354-db6b-4207-8ba0-6be2a7b93fcd"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "ListRecords",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                },
+                "parameters": {
+                  "entityName": "hmctscom_plannertaskstates",
+                  "$select": "hmctscom_plannertaskstateid",
+                  "$filter": "hmctscom_taskid eq ''",
+                  "$top": 1
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Condition_|_State_Row_Missing": {
+              "actions": {
+                "Add_a_new_row_|_Task_State": {
+                  "runAfter": {},
+                  "metadata": {
+                    "operationMetadataId": "cb486863-6e67-42f2-8665-dc3878ea1a26"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "hmctscom_plannertaskstates",
+                      "item/hmctscom_currentbucketid": "@triggerOutputs()?['body/bucketId']",
+                      "item/hmctscom_currentbucketname": "@outputs('Compose_|_Bucket_Name')",
+                      "item/hmctscom_lastchecked": "@utcNow()",
+                      "item/hmctscom_planid": "@triggerOutputs()?['body/planId']",
+                      "item/hmctscom_taskid": "@triggerOutputs()?['body/id']",
+                      "item/hmctscom_tasktitle": "@triggerOutputs()?['body/title']"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "Add_a_new_row_|_Task_History": {
+                  "runAfter": {
+                    "Add_a_new_row_|_Task_State": [
+                      "Succeeded"
+                    ]
+                  },
+                  "metadata": {
+                    "operationMetadataId": "b38d49d1-240f-4d67-bbf9-2586edafb644"
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_commondataserviceforapps",
+                      "operationId": "CreateRecord",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+                    },
+                    "parameters": {
+                      "entityName": "hmctscom_plannertaskhistories",
+                      "item/hmctscom_detectedat": "@utcNow()",
+                      "item/hmctscom_name": "First seen in @{outputs('Compose_|_Bucket_Name')}",
+                      "item/hmctscom_planid": "@triggerOutputs()?['body/planId']",
+                      "item/hmctscom_taskid": "@triggerOutputs()?['body/id']",
+                      "item/hmctscom_tasktitle": "@triggerOutputs()?['body/title']",
+                      "item/hmctscom_tobucketid": "@triggerOutputs()?['body/bucketId']",
+                      "item/hmctscom_tobucketname": "@outputs('Compose_|_Bucket_Name')"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "runAfter": {
+                "List_rows_|_Task_State": [
+                  "Succeeded"
+                ]
+              },
+              "expression": {
+                "equals": [
+                  "@empty(outputs('List_rows_|_Task_State')?['body/value'])",
+                  true
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "c82f35b7-8794-4dd8-8eda-d8a789ff9175"
+              },
+              "type": "If"
+            },
+            "Update_a_task_|_Ingested_Label": {
+              "runAfter": {
+                "Condition_|_State_Row_Missing": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "2ec16f7a-0526-4f4c-9244-0aaa0ac990c8"
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_planner",
+                  "operationId": "UpdateTask_V3",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_planner"
+                },
+                "parameters": {
+                  "id": "@triggerOutputs()?['body/id']",
+                  "body/appliedCategories/category4": true
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "runAfter": {
+            "Compose_|_Config": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "ff6587da-cf38-46f9-8a9e-12ee4811319f"
+          },
+          "type": "Scope"
+        },
+        "Filter_|_Failed_Actions": {
+          "runAfter": {
+            "Scope_|_Try": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "e188f813-7743-460e-b0ed-271f122a37d3"
+          },
+          "type": "Query",
+          "inputs": {
+            "from": "@result('Scope_|_Try')",
+            "where": "@equals(item()?['status'], 'Failed')"
+          }
+        },
+        "Terminate_|_Failed": {
+          "runAfter": {
+            "Filter_|_Failed_Actions": [
+              "Succeeded"
+            ]
+          },
+          "metadata": {
+            "operationMetadataId": "7aaf119e-1d67-4cf2-bdab-8b46d621ad13"
+          },
+          "type": "Terminate",
+          "inputs": {
+            "runStatus": "Failed",
+            "runError": {
+              "code": "IngestTaskFailed",
+              "message": "@{first(body('Filter_|_Failed_Actions'))?['name']}: @{first(body('Filter_|_Failed_Actions'))?['error']?['message']}"
+            }
+          }
+        }
+      }
+    },
+    "templateName": ""
+  },
+  "schemaVersion": "1.0.0.0"
+}

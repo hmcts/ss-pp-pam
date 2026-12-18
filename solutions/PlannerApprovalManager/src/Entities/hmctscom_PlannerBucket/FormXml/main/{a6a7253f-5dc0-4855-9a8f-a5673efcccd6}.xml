@@ -1,0 +1,170 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{a6a7253f-5dc0-4855-9a8f-a5673efcccd6}</formid>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form headerdensity="HighWithControls">
+      <tabs>
+        <tab verticallayout="true" id="{01ec9e50-0640-4abb-a82d-b9e3f186343d}" IsUserDefined="1">
+          <labels>
+            <label description="General" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section showlabel="false" showbar="false" IsUserDefined="0" id="{1cd6e670-a9d8-41c6-a0c4-e9856beb4be8}">
+                  <labels>
+                    <label description="General" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{dff01ae6-728b-485e-b546-769e8c3f38e0}">
+                        <labels>
+                          <label description="Bucket Name" languagecode="1033" />
+                        </labels>
+                        <control id="hmctscom_bucketname" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="hmctscom_bucketname" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{94600ea6-c658-4e28-ae49-7ca73d323b9e}" locklevel="0" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="Plan" languagecode="1033" />
+                        </labels>
+                        <control id="hmctscom_plan" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="hmctscom_plan" disabled="false" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{0f521382-4afd-4660-b368-a058389969df}">
+                        <labels>
+                          <label description="Approval Bucket" languagecode="1033" />
+                        </labels>
+                        <control id="hmctscom_approvalbucket" classid="{3ef39988-22bb-4f0b-bbbe-64b5a3748aee}" datafieldname="hmctscom_approvalbucket" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{693bdd38-dcbf-41f9-b16b-2eafa61f2a4e}" locklevel="0" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="Approved Bucket" languagecode="1033" />
+                        </labels>
+                        <control id="hmctscom_approvedbucket" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="hmctscom_approvedbucket" disabled="false">
+                          <parameters>
+                            <DependentAttributeName>hmctscom_plannerbucket.hmctscom_plan</DependentAttributeName>
+                            <DependentAttributeType>hmctscom_plannerplan</DependentAttributeType>
+                            <FilterRelationshipName>hmctscom_plannerbucket_Plan_hmctscom_plannerplan</FilterRelationshipName>
+                            <AllowFilterOff>false</AllowFilterOff>
+                            <DisableMru>true</DisableMru>
+                          </parameters>
+                        </control>
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{86306e73-d045-4df5-9e39-4d560a53d0c8}" locklevel="0" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="Rejected Bucket" languagecode="1033" />
+                        </labels>
+                        <control id="hmctscom_rejectedbucket" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="hmctscom_rejectedbucket" disabled="false">
+                          <parameters>
+                            <DependentAttributeName>hmctscom_plannerbucket.hmctscom_plan</DependentAttributeName>
+                            <DependentAttributeType>hmctscom_plannerplan</DependentAttributeType>
+                            <FilterRelationshipName>hmctscom_plannerbucket_Plan_hmctscom_plannerplan</FilterRelationshipName>
+                          </parameters>
+                        </control>
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{0ccfa55b-67bd-4319-b391-7aaea62272ad}" locklevel="0" colspan="1" rowspan="1">
+                        <labels>
+                          <label description="Approver Email" languagecode="1033" />
+                        </labels>
+                        <control id="hmctscom_approveremail" classid="{4273EDBD-AC1D-40D3-9FB2-095C621B552D}" datafieldname="hmctscom_approveremail" disabled="false" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+      <header id="{70531371-9090-450e-bd3f-640b69c9775a}" celllabelposition="Top" columns="111" labelwidth="115" celllabelalignment="Left">
+        <rows>
+          <row>
+            <cell id="{6c8d3e13-52c2-46e7-925f-577cd76397b8}" showlabel="false">
+              <labels>
+                <label description="" languagecode="1033" />
+              </labels>
+            </cell>
+            <cell id="{107c9aec-7271-4ccb-abbf-04c55460e1fb}" showlabel="false">
+              <labels>
+                <label description="" languagecode="1033" />
+              </labels>
+            </cell>
+            <cell id="{cd5c2100-ef15-495d-acb1-8118d6d84941}" showlabel="false">
+              <labels>
+                <label description="" languagecode="1033" />
+              </labels>
+            </cell>
+            <cell id="{8aa9140f-c4d0-481c-99a1-a9da887b01be}" colspan="1" rowspan="1">
+              <labels>
+                <label description="Is Active" languagecode="1033" />
+              </labels>
+              <control id="header_hmctscom_isactive" classid="{67fac785-cd58-4f9f-abb3-4b7ddc6ed5ed}" datafieldname="hmctscom_isactive" />
+            </cell>
+            <cell id="{83ff8803-5f0f-4384-8154-5607cea498a6}" colspan="1" rowspan="1">
+              <labels>
+                <label description="Owner" languagecode="1033" />
+              </labels>
+              <control id="header_ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" />
+            </cell>
+            <cell id="{8a994d2c-716d-4e6b-9cf1-e10773d518e9}" colspan="1" rowspan="1">
+              <labels>
+                <label description="Created Date" languagecode="1033" />
+              </labels>
+              <control id="header_hmctscom_createddate" classid="{5b773807-9fb2-42db-97c3-7a91eff8adff}" datafieldname="hmctscom_createddate" />
+            </cell>
+            <cell id="{36cbaea2-94e7-47a9-a836-f90616ac62ab}" colspan="1" rowspan="1">
+              <labels>
+                <label description="Modified Date" languagecode="1033" />
+              </labels>
+              <control id="header_hmctscom_modifieddate" classid="{5b773807-9fb2-42db-97c3-7a91eff8adff}" datafieldname="hmctscom_modifieddate" />
+            </cell>
+          </row>
+        </rows>
+      </header>
+      <footer id="{bd588a5f-4ce9-483c-a598-e2fc9cd514fd}" celllabelposition="Top" columns="111" labelwidth="115" celllabelalignment="Left">
+        <rows>
+          <row>
+            <cell id="{f2ce3b56-7f83-43bc-ac3f-cd34c1e15815}" showlabel="false">
+              <labels>
+                <label description="" languagecode="1033" />
+              </labels>
+            </cell>
+            <cell id="{25bcf406-4fc3-41bc-973a-660aa6f11286}" showlabel="false">
+              <labels>
+                <label description="" languagecode="1033" />
+              </labels>
+            </cell>
+            <cell id="{3a09a989-c0f0-4584-aef1-0554ab937df9}" showlabel="false">
+              <labels>
+                <label description="" languagecode="1033" />
+              </labels>
+            </cell>
+          </row>
+        </rows>
+      </footer>
+      <DisplayConditions Order="0" FallbackForm="true">
+        <Everyone />
+      </DisplayConditions>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Information" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="A form for this entity." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>
