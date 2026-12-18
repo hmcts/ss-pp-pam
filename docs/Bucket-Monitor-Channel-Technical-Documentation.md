@@ -1,4 +1,4 @@
-# CM | AUTO | Bucket Monitor Channel (DEV) — Technical Documentation
+# PAM | AUTO | Bucket Monitor Channel (DEV) — Technical Documentation
 
 ## Flow purpose
 Monitors Planner tasks and buckets, keeps Dataverse state aligned, logs real bucket moves, and triggers the child approval-card flow only when needed.

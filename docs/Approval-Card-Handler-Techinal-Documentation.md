@@ -1,4 +1,4 @@
-# CM | CHILD | Approval Card Handler (DEV) — Technical Documentation
+# PAM | CHILD | Approval Card Handler (DEV) — Technical Documentation
 
 ## Flow purpose
 Processes approval requests for Planner tasks by sending Adaptive Cards (to approver chat or channel), waiting for a response, applying the decision, and logging/auditing outcomes.

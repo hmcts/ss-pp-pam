@@ -72,7 +72,7 @@ Timeline:
 
 ## Reminder Gap
 
-The reminder gap is the timeout on the two **"Post card and wait"** actions in the Approval Card Handler child flow. Both are set to `PT24H` (24 hours) in `CMCHILDApprovalCardHandlerDEV-D6057E45-….json`:
+The reminder gap is the timeout on the two **"Post card and wait"** actions in the Approval Card Handler child flow. Both are set to `PT24H` (24 hours) in `PAMCHILDApprovalCardHandlerDEV-D6057E45-….json`:
 
 | Action | Line | Used when |
 |---|---:|---|

@@ -1,0 +1,90 @@
+{
+  "type": "AdaptiveCard",
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "version": "1.4",
+  "body": [
+    {
+      "type": "TextBlock",
+      "size": "Medium",
+      "weight": "Bolder",
+      "wrap": true,
+      "text": "@{replace(replace(string(coalesce(if(greater(variables('varAttempt'), 1), concat('Reminder ', string(sub(variables('varAttempt'), 1)), ': approval still required'), 'Approval required'), '')), '\', '\\'), '"', '\"')}"
+    },
+    {
+      "type": "TextBlock",
+      "wrap": true,
+      "text": "A Planner task has been submitted for review and requires your decision."
+    },
+    {
+      "type": "FactSet",
+      "facts": [
+        {
+          "title": "Task",
+          "value": "@{replace(replace(string(coalesce(outputs('Compose_|_Payload')?['taskTitle'], '')), '\', '\\'), '"', '\"')}"
+        },
+        {
+          "title": "Stage",
+          "value": "@{replace(replace(string(coalesce(outputs('Compose_|_Payload')?['approvalBucketName'], '')), '\', '\\'), '"', '\"')}"
+        },
+        {
+          "title": "If approved",
+          "value": "@{replace(replace(string(coalesce(outputs('Compose_|_Payload')?['approvedBucketName'], '')), '\', '\\'), '"', '\"')}"
+        },
+        {
+          "title": "If rejected",
+          "value": "@{replace(replace(string(coalesce(outputs('Compose_|_Payload')?['rejectedBucketName'], '')), '\', '\\'), '"', '\"')}"
+        }
+      ]
+    },
+    {
+      "type": "Input.Text",
+      "id": "comment",
+      "isMultiline": true,
+      "placeholder": "Optional comment"
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.OpenUrl",
+      "title": "Open in Planner",
+      "url": "@{replace(replace(string(coalesce(outputs('Compose_|_Payload')?['taskUrl'], '')), '\', '\\'), '"', '\"')}"
+    },
+    {
+      "type": "Action.Submit",
+      "title": "Approve",
+      "style": "positive",
+      "data": {
+        "decision": "Approve",
+        "approvalBucket": "@{replace(replace(string(coalesce(outputs('Compose_|_Payload')?['approvalBucketId'], '')), '\', '\\'), '"', '\"')}"
+      }
+    },
+    {
+      "type": "Action.ShowCard",
+      "title": "Reject",
+      "card": {
+        "type": "AdaptiveCard",
+        "body": [
+          {
+            "type": "Input.Text",
+            "id": "rejectReason",
+            "isMultiline": true,
+            "isRequired": true,
+            "label": "Reason for rejection",
+            "errorMessage": "Please give a reason for the rejection."
+          }
+        ],
+        "actions": [
+          {
+            "type": "Action.Submit",
+            "title": "Confirm rejection",
+            "style": "destructive",
+            "data": {
+              "decision": "Reject",
+              "approvalBucket": "@{replace(replace(string(coalesce(outputs('Compose_|_Payload')?['approvalBucketId'], '')), '\', '\\'), '"', '\"')}"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

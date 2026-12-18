@@ -1,23 +1,23 @@
-# Commission Management – Implementation
+# Planner Approval Manager – Implementation
 
 This document reflects the actual behavior implemented in the exported Power Automate workflows.
 
 ## Workflows in scope
 
-- **CM | MAN | Ingest tasks and buckets | INITIAL** (DEV/TEST): manual bootstrap + reconciliation of plan, buckets, and task states.
-- **CM | AUTO | Ingest tasks** (DEV/TEST): auto-ingest when a new Planner task is created.
-- **CM | AUTO | Bucket Monitor Channel** (DEV/TEST): scheduled monitor for bucket moves and approval-stage routing.
-- **CM | CHILD | Approval Card Handler** (DEV/TEST): child flow that sends adaptive cards, handles reminders, and applies approval/rejection outcomes.
-- **CM | MAN | Planner Settings**: helper/diagnostic flow (lists plans and channel messages).
+- **PAM | MAN | Ingest tasks and buckets | INITIAL** (DEV/TEST): manual bootstrap + reconciliation of plan, buckets, and task states.
+- **PAM | AUTO | Ingest tasks** (DEV/TEST): auto-ingest when a new Planner task is created.
+- **PAM | AUTO | Bucket Monitor Channel** (DEV/TEST): scheduled monitor for bucket moves and approval-stage routing.
+- **PAM | CHILD | Approval Card Handler** (DEV/TEST): child flow that sends adaptive cards, handles reminders, and applies approval/rejection outcomes.
+- **PAM | MAN | Planner Settings**: helper/diagnostic flow (lists plans and channel messages).
 
 ## Workflow architecture diagram
 
 ```mermaid
 flowchart LR
-    A[CMMANIngesttasksandbucketsINITIAL] --> D[(Dataverse)]
-    B[CMAUTOIngesttasks] --> D
-    C[CMAUTOBucketMonitorChannel] --> D
-    C --> E[CMCHILDApprovalCardHandler]
+    A[PAMMANIngesttasksandbucketsINITIAL] --> D[(Dataverse)]
+    B[PAMAUTOIngesttasks] --> D
+    C[PAMAUTOBucketMonitorChannel] --> D
+    C --> E[PAMCHILDApprovalCardHandler]
     E --> F[Teams Adaptive Card]
     E --> G[Planner Task Update]
     G --> D
@@ -66,7 +66,7 @@ erDiagram
 ## End-to-end behavior
 
 ## 1) Initial ingest and reconciliation (manual)
-`CMMANIngesttasksandbucketsINITIAL`:
+`PAMMANIngesttasksandbucketsINITIAL`:
 1. Loads Planner buckets/tasks for configured group + plan.
 2. Ensures plan row exists in Dataverse.
 3. Creates missing bucket rows.
@@ -78,7 +78,7 @@ erDiagram
 Errors are surfaced by terminating the run with `IngestTasksFailed`.
 
 ## 2) New task ingest (automatic)
-`CMAUTOIngesttasks` runs on **OnNewTask_V3** trigger:
+`PAMAUTOIngesttasks` runs on **OnNewTask_V3** trigger:
 1. Resolves bucket name for the new task.
 2. If state row does not exist, creates:
    - one row in `hmctscom_plannertaskstates`
@@ -88,7 +88,7 @@ Errors are surfaced by terminating the run with `IngestTasksFailed`.
 Errors are surfaced by terminating the run with `IngestTaskEventFailed`.
 
 ## 3) Scheduled monitoring and move detection
-`CMAUTOBucketMonitorChannel` runs on recurrence:
+`PAMAUTOBucketMonitorChannel` runs on recurrence:
 1. Loads Planner buckets/tasks.
 2. Loads Dataverse bucket config and task states.
 3. Selects tasks to process:
@@ -123,7 +123,7 @@ flowchart TD
 Errors are surfaced by terminating the run with `BucketMonitorFailed`.
 
 ## 4) Approval card handling (child flow)
-`CMCHILDApprovalCardHandler` receives payload from monitor flow and immediately returns `accepted`, then continues asynchronously:
+`PAMCHILDApprovalCardHandler` receives payload from monitor flow and immediately returns `accepted`, then continues asynchronously:
 
 ### Approval lifecycle
 
